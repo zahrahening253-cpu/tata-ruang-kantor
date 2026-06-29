@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tata Ruang Kantor | SMK MPLB Kelas 10</title>
+
+  <!--
+    ╔══════════════════════════════════════════════════════╗
+    ║  INFOGRAFIS INTERAKTIF – TATA RUANG KANTOR          ║
+    ║  Kelas 10 SMK MPLB | Scene 1–7                      ║
+    ║  Nuansa: Soft Pink & Soft Yellow                     ║
+    ║  Font : Quicksand (judul) + Nunito (teks)           ║
+    ╚══════════════════════════════════════════════════════╝
+
+    CARA EDIT WARNA:
+    Ubah variabel di bagian :root {} di bawah ini.
+    Semua warna akan otomatis berubah di seluruh halaman.
+
+    CARA TAMBAH SCENE:
+    1. Tambah elemen <section class="scene" id="scene-N"> di HTML
+    2. Tambah entry ke array SCENES di bagian JavaScript
+    3. Sesuaikan konten scene baru
+  -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ================================================================
+       PALET WARNA — ubah di sini untuk ganti tema
+    ================================================================ */
+    :root {
+      /* Latar & permukaan */
+      --bg:        #FFF0F3;   /* latar utama — pink muda sekali */
+      --surface:   #FFFFFF;   /* card utama — putih bersih */
+      --rose-card: #FDE8ED;   /* card sekunder — pink mawar */
+      --yellow-card:#FFF8DC;  /* card aksen — kuning mentega */
+
+      /* Warna aksen & interaksi */
+      --pink:      #F2A7BA;   /* pink utama */
+      --pink-deep: #D96B86;   /* pink gelap — border, teks penting */
+      --yellow:    #F5D87A;   /* kuning utama */
+      --yellow-deep:#C9A227;  /* kuning gelap — teks di atas kuning */
+      --mint:      #A8D8B9;   /* hijau mint — benar/sukses */
+      --mint-deep: #3A8A5C;   /* hijau gelap — teks sukses */
+      --red-soft:  #F4B8C1;   /* merah lembut — salah */
+      --red-deep:  #C0394F;   /* merah gelap — teks salah */
+
+      /* Teks */
+      --text:      #5C3040;   /* teks utama — rosé tua */
+      --text-muted:#9E6B7A;   /* teks sekunder */
+      --text-light:#C4899A;   /* teks tersier */
+
+      /* Utilitas */
+      --border:    rgba(242,167,186,0.4);
+      --shadow:    0 4px 20px rgba(200,100,130,0.12);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
+    }
+
+    /* ================================================================
+       RESET & BASE
+    ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f7e8ed;   /* latar halaman — sedikit lebih gelap dari --bg */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* ================================================================
+       WRAPPER UTAMA — aspect-ratio 9:16 portrait
+       Max width 420px, lalu skala otomatis di layar besar
+    ================================================================ */
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 9 / 16;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow), 0 0 0 6px rgba(255,255,255,0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================================================================
+       AREA KONTEN — scrollable, padding bawah untuk navbar
+    ================================================================ */
+    #content-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ================================================================
+       SCENE — setiap layar/slide
+    ================================================================ */
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 20px 18px 16px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      opacity: 0;
+      transform: translateX(48px);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      pointer-events: none;
+    }
+    .scene::-webkit-scrollbar { display: none; }
+    .scene.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .scene.exit {
+      opacity: 0;
+      transform: translateX(-48px);
+    }
+
+    /* ================================================================
+       TIPOGRAFI
+    ================================================================ */
+    h1, h2, h3 { font-family: 'Quicksand', sans-serif; color: var(--text); }
+    h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; }
+    h3 { font-size: 0.88rem; font-weight: 700; }
+    p, li { color: var(--text); font-size: 0.8rem; line-height: 1.6; }
+
+    /* Label kecil di atas judul scene */
+    .scene-label {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pink-deep);
+      background: rgba(242,167,186,0.2);
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(242,167,186,0.35);
+    }
+
+    /* ================================================================
+       KARTU KONTEN — "polaroid" style
+    ================================================================ */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(200,100,130,0.08);
+    }
+    .card-pink   { background: var(--rose-card); }
+    .card-yellow { background: var(--yellow-card); }
+    .card h3 { margin-bottom: 4px; }
+
+    /* ================================================================
+       TOMBOL
+    ================================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:active { transform: scale(0.94); }
+    .btn-pink {
+      background: var(--pink-deep);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(217,107,134,0.35);
+    }
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--yellow-deep);
+      box-shadow: 0 3px 12px rgba(245,216,122,0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--pink-deep);
+      border: 1.5px solid var(--pink);
+    }
+    .btn-block { width: 100%; margin-top: 8px; }
+
+    /* ================================================================
+       NAVIGASI BAWAH — sticky footer
+    ================================================================ */
+    #nav-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    #btn-prev, #btn-next {
+      border: none;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: transform 0.15s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    #btn-prev { background: var(--rose-card); color: var(--pink-deep); }
+    #btn-next  { background: var(--pink-deep); color: #fff; }
+    #btn-prev:disabled, #btn-next:disabled { opacity: 0.3; cursor: default; }
+    #btn-prev:active, #btn-next:active { transform: scale(0.93); }
+
+    /* Progress — pita dekoratif (signature element) */
+    #progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    #progress-label {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: var(--text-light);
+      letter-spacing: 0.06em;
+    }
+
+    /* Pita progress — deretan kotak pink & kuning bergantian */
+    #pita-wrap { display: flex; gap: 3px; }
+    .pita-seg {
+      height: 6px;
+      border-radius: 3px;
+      flex: 1;
+      background: rgba(242,167,186,0.2);
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    .pita-seg.done-pink   { background: var(--pink); }
+    .pita-seg.done-yellow { background: var(--yellow); }
+    .pita-seg.active-seg  { transform: scaleY(1.5); }
+
+    /* ================================================================
+       KOMPONEN KHUSUS — Scene 1: Pengertian
+    ================================================================ */
+
+    /* Ilustrasi denah mini (SVG inline dikelilingi garis putus) */
+    .illus-wrap {
+      background: var(--yellow-card);
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--yellow);
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* Grid tujuan 2x2 */
+    .tujuan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .tujuan-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .tujuan-item .ico { font-size: 1.3rem; display: block; margin-bottom: 3px; }
+
+    /* Kotak tersembunyi untuk toggle penjelasan */
+    #box-tujuan {
+      display: none;
+      animation: slideDown 0.3s ease;
+      margin-top: 10px;
+    }
+    @keyframes slideDown {
+      from { opacity:0; transform:translateY(-6px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ================================================================
+       KOMPONEN — Scene 2: Prinsip (accordion)
+    ================================================================ */
+    .prinsip-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .prinsip-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .prinsip-head:hover { background: var(--rose-card); }
+    .prinsip-num {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--pink-deep);
+      min-width: 28px;
+    }
+    .prinsip-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+    .prinsip-arrow {
+      font-size: 0.7rem;
+      color: var(--pink);
+      transition: transform 0.25s;
+    }
+    .prinsip-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding: 0 13px;
+      line-height: 1.6;
+    }
+    .prinsip-item.open .prinsip-body {
+      max-height: 120px;
+      padding: 0 13px 12px;
+    }
+    .prinsip-item.open .prinsip-arrow { transform: rotate(90deg); }
+
+    /* ================================================================
+       KOMPONEN — Scene 3: Jenis Layout (tab)
+    ================================================================ */
+    .tab-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--pink-deep);
+      color: #fff;
+      border-color: var(--pink-deep);
+    }
+
+    .layout-panel { display: none; animation: slideDown 0.3s ease; }
+    .layout-panel.active { display: block; }
+
+    .layout-illus {
+      background: var(--yellow-card);
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--yellow);
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .layout-illus svg { width: 100%; max-width: 230px; }
+
+    .tag-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .tag {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tag-plus  { background: rgba(168,216,185,0.35); color: var(--mint-deep); border: 1px solid var(--mint); }
+    .tag-minus { background: rgba(244,184,193,0.35); color: var(--red-deep);  border: 1px solid var(--red-soft); }
+
+    /* ================================================================
+       KOMPONEN — Scene 4: Perbandingan tabel
+    ================================================================ */
+    .tbl-wrap {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.68rem;
+    }
+    .tbl th {
+      background: var(--pink-deep);
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .tbl td {
+      padding: 6px 5px;
+      text-align: center;
+      border-bottom: 1px solid rgba(242,167,186,0.2);
+      color: var(--text);
+      vertical-align: top;
+    }
+    .tbl tr:nth-child(even) td { background: rgba(255,248,220,0.5); }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl td:first-child {
+      font-weight: 700;
+      font-family: 'Quicksand', sans-serif;
+      color: var(--pink-deep);
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    /* ================================================================
+       KOMPONEN — Scene 5: Faktor (flip card)
+    ================================================================ */
+    .faktor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .flip-wrap {
+      perspective: 600px;
+      height: 88px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease;
+    }
+    .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .flip-front {
+      background: var(--surface);
+    }
+    .flip-back {
+      background: var(--yellow-card);
+      transform: rotateY(180deg);
+    }
+    .flip-front .f-ico { font-size: 1.5rem; margin-bottom: 4px; }
+    .flip-front h3 { font-size: 0.72rem; color: var(--text); }
+    .flip-back p { font-size: 0.68rem; color: var(--text); line-height: 1.5; }
+    .flip-hint {
+      font-size: 0.58rem;
+      color: var(--text-light);
+      margin-top: 3px;
+    }
+
+    /* ================================================================
+       KOMPONEN — Scene 6: Mengapa Tata Ruang Harus Dirancang Baik
+    ================================================================ */
+
+    /* Kartu dampak buruk vs dampak baik — dua kolom */
+    .dampak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dampak-item {
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .dampak-item .d-ico { font-size: 1.4rem; display: block; margin-bottom: 5px; }
+    .dampak-item p { font-size: 0.72rem; line-height: 1.5; }
+    .dampak-buruk  { background: rgba(244,184,193,0.18); border-color: var(--red-soft); }
+    .dampak-buruk  p { color: var(--red-deep); }
+    .dampak-baik   { background: rgba(168,216,185,0.18); border-color: var(--mint); }
+    .dampak-baik   p { color: var(--mint-deep); }
+
+    /* Label kolom */
+    .dampak-col-label {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .label-buruk { color: var(--red-deep); }
+    .label-baik  { color: var(--mint-deep); }
+
+    /* Statistik angka besar */
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .stat-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--pink-deep);
+      display: block;
+      line-height: 1.1;
+    }
+    .stat-desc { font-size: 0.65rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* Timeline alur dampak */
+    .alur-wrap { margin-bottom: 12px; }
+    .alur-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      position: relative;
+    }
+    .alur-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 17px;
+      top: 36px;
+      width: 2px;
+      height: calc(100% - 10px);
+      background: var(--border);
+    }
+    .alur-dot {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      z-index: 1;
+    }
+    .alur-item:nth-child(odd)  .alur-dot { border-color: var(--pink);   background: var(--rose-card); }
+    .alur-item:nth-child(even) .alur-dot { border-color: var(--yellow); background: var(--yellow-card); }
+    .alur-text h3  { font-size: 0.8rem; margin-bottom: 2px; }
+    .alur-text p   { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ================================================================
+       KOMPONEN — Scene 7: Studi Kasus (sudah ada, tidak perlu tambah)
+    ================================================================ */
+    .kasus-box {
+      background: rgba(245,216,122,0.25);
+      border: 1.5px solid var(--yellow);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .kasus-box strong { color: var(--yellow-deep); }
+
+    .pilihan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pilihan-btn {
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+    .pilihan-btn:hover:not(:disabled) {
+      border-color: var(--pink-deep);
+      color: var(--pink-deep);
+      background: var(--rose-card);
+    }
+    .pilihan-btn.correct {
+      border-color: var(--mint-deep);
+      background: rgba(168,216,185,0.25);
+      color: var(--mint-deep);
+    }
+    .pilihan-btn.wrong {
+      border-color: var(--red-deep);
+      background: rgba(244,184,193,0.25);
+      color: var(--red-deep);
+    }
+
+    #feedback-box {
+      display: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.77rem;
+      line-height: 1.55;
+      animation: slideDown 0.3s ease;
+    }
+    #feedback-box.benar {
+      display: block;
+      background: rgba(168,216,185,0.2);
+      border: 1.5px solid var(--mint);
+      color: var(--mint-deep);
+    }
+    #feedback-box.salah {
+      display: block;
+      background: rgba(244,184,193,0.2);
+      border: 1.5px solid var(--red-soft);
+      color: var(--red-deep);
+    }
+
+    #pesan-selesai {
+      display: none;
+      background: var(--rose-card);
+      border: 1px solid var(--pink);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      text-align: center;
+      margin-top: 10px;
+      animation: slideDown 0.4s ease;
+    }
+    #pesan-selesai p {
+      font-size: 0.8rem;
+      color: var(--pink-deep);
+      font-weight: 700;
+    }
+
+    /* ================================================================
+       UTILITAS
+    ================================================================ */
+    .mt-8  { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     #app — kontainer utama 9:16
+============================================================ -->
+<div id="app">
+
+  <!-- AREA KONTEN (semua scene ada di sini) -->
+  <div id="content-area">
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 1 — PENGERTIAN & TUJUAN
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene active" id="scene-1">
+      <span class="scene-label">Materi 1 · Konsep Dasar</span>
+      <h2>Apa Itu Tata Ruang Kantor? 🏢</h2>
+
+      <!-- Ilustrasi denah sederhana -->
+      <div class="illus-wrap">
+        <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:240px;">
+          <!-- Batas ruangan -->
+          <rect x="4" y="4" width="252" height="102" rx="8" fill="none" stroke="#F2A7BA" stroke-width="1.5"/>
+          <!-- Baris meja staf -->
+          <rect x="18" y="16" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <rect x="62" y="16" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <rect x="106" y="16" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <!-- Baris meja 2 -->
+          <rect x="18" y="48" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <rect x="62" y="48" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <rect x="106" y="48" width="36" height="20" rx="4" fill="#F9C6D0"/>
+          <!-- Kursi kecil -->
+          <circle cx="36" cy="42" r="4" fill="#D96B86" opacity=".5"/>
+          <circle cx="80" cy="42" r="4" fill="#D96B86" opacity=".5"/>
+          <circle cx="124" cy="42" r="4" fill="#D96B86" opacity=".5"/>
+          <!-- Garis pembatas -->
+          <line x1="162" y1="8" x2="162" y2="102" stroke="#F5D87A" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <!-- Ruang kepala -->
+          <rect x="168" y="14" width="80" height="76" rx="6" fill="#FFF8DC" stroke="#F5D87A" stroke-width="1"/>
+          <text x="208" y="50" text-anchor="middle" fill="#C9A227" font-size="8" font-family="Quicksand,sans-serif" font-weight="700">RUANG</text>
+          <text x="208" y="62" text-anchor="middle" fill="#C9A227" font-size="8" font-family="Quicksand,sans-serif" font-weight="700">KEPALA</text>
+          <!-- Label area terbuka -->
+          <text x="82" y="92" text-anchor="middle" fill="#D96B86" font-size="7" font-family="Nunito,sans-serif">RUANG STAF TERBUKA</text>
+        </svg>
+      </div>
+
+      <!-- Definisi -->
+      <div class="card">
+        <h3>💬 Definisi</h3>
+        <p class="mt-8">
+          Tata ruang kantor adalah <strong style="color:var(--pink-deep)">cara mengatur meja, alat, dan ruangan</strong>
+          agar pekerjaan kantor berjalan <strong style="color:var(--pink-deep)">lebih efektif dan efisien</strong>.
+        </p>
+      </div>
+
+      <!-- Tombol interaktif 1: Tampilkan Tujuan -->
+      <button class="btn btn-yellow btn-block" id="btn-tujuan" onclick="toggleTujuan()">
+        ✨ Tampilkan Tujuan Tata Ruang
+      </button>
+
+      <!-- Kotak tujuan (tersembunyi, muncul saat tombol diklik) -->
+      <div id="box-tujuan">
+        <div class="divider"></div>
+        <p style="font-family:'Quicksand',sans-serif;font-size:0.75rem;font-weight:700;color:var(--pink-deep);margin-bottom:8px;">
+          🎯 Tujuan Tata Ruang Kantor:
+        </p>
+        <div class="tujuan-grid">
+          <div class="tujuan-item">
+            <span class="ico">⚡</span>Efisiensi kerja meningkat
+          </div>
+          <div class="tujuan-item">
+            <span class="ico">🔄</span>Alur pekerjaan lancar
+          </div>
+          <div class="tujuan-item">
+            <span class="ico">🗣️</span>Komunikasi lebih mudah
+          </div>
+          <div class="tujuan-item">
+            <span class="ico">🛡️</span>Dokumen lebih aman
+          </div>
+        </div>
+
+        <!-- Pertanyaan pemantik -->
+        <div class="card card-pink mt-12">
+          <p style="font-size:0.75rem;color:var(--pink-deep);">
+            💭 <strong>Pemantik:</strong> Menurutmu, kenapa posisi meja di kantor tidak boleh ditaruh sembarangan?
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 2 — PRINSIP TATA RUANG (accordion)
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-2">
+      <span class="scene-label">Materi 2 · Prinsip</span>
+      <h2>5 Prinsip Tata Ruang Kantor 📋</h2>
+
+      <p style="font-size:0.77rem;color:var(--text-muted);margin-bottom:12px;">
+        Ketuk setiap prinsip untuk membaca penjelasannya 👇
+      </p>
+
+      <!--
+        Accordion: .prinsip-item
+        Kelas .open ditambah/hapus oleh JavaScript
+        Untuk mengubah isi, edit teks di dalam .prinsip-body
+      -->
+
+      <div class="prinsip-item" onclick="togglePrinsip(this)">
+        <div class="prinsip-head">
+          <div class="prinsip-num">01</div>
+          <div class="prinsip-title">Jarak Tempuh Terpendek</div>
+          <span class="prinsip-arrow">▶</span>
+        </div>
+        <div class="prinsip-body">
+          Pekerjaan mengalir dari satu meja ke meja lain lewat jalur paling singkat — tidak perlu muter-muter. Ini menghemat tenaga dan waktu pegawai.
+        </div>
+      </div>
+
+      <div class="prinsip-item" onclick="togglePrinsip(this)">
+        <div class="prinsip-head">
+          <div class="prinsip-num">02</div>
+          <div class="prinsip-title">Sekat Seminimal Mungkin</div>
+          <span class="prinsip-arrow">▶</span>
+        </div>
+        <div class="prinsip-body">
+          Dinding dan sekat yang terlalu banyak akan menghambat komunikasi dan aliran kerja antar pegawai. Kurangi sekat jika tidak benar-benar diperlukan.
+        </div>
+      </div>
+
+      <div class="prinsip-item" onclick="togglePrinsip(this)">
+        <div class="prinsip-head">
+          <div class="prinsip-num">03</div>
+          <div class="prinsip-title">Gunakan Ruang Secara Optimal</div>
+          <span class="prinsip-arrow">▶</span>
+        </div>
+        <div class="prinsip-body">
+          Setiap sudut ruangan dimanfaatkan sebaik mungkin. Hindari ruang mati atau kosong yang tidak produktif. Maksimalkan penggunaan luas lantai.
+        </div>
+      </div>
+
+      <div class="prinsip-item" onclick="togglePrinsip(this)">
+        <div class="prinsip-head">
+          <div class="prinsip-num">04</div>
+          <div class="prinsip-title">Keselamatan & Kenyamanan</div>
+          <span class="prinsip-arrow">▶</span>
+        </div>
+        <div class="prinsip-body">
+          Ventilasi, pencahayaan, jalur evakuasi darurat, dan kenyamanan ergonomis pegawai harus selalu diperhatikan saat merancang tata ruang.
+        </div>
+      </div>
+
+      <div class="prinsip-item" onclick="togglePrinsip(this)">
+        <div class="prinsip-head">
+          <div class="prinsip-num">05</div>
+          <div class="prinsip-title">Fleksibilitas Layout</div>
+          <span class="prinsip-arrow">▶</span>
+        </div>
+        <div class="prinsip-body">
+          Layout yang baik mudah diubah dan disesuaikan saat organisasi berkembang — tanpa harus renovasi besar-besaran yang memakan biaya tinggi.
+        </div>
+      </div>
+
+      <!-- Pertanyaan pemantik -->
+      <div class="card card-yellow mt-12">
+        <p style="font-size:0.75rem;color:var(--yellow-deep);">
+          💭 <strong>Pemantik:</strong> Prinsip mana yang menurutmu paling sering dilanggar di kantor-kantor sekitarmu? Kenapa?
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 3 — JENIS LAYOUT (tab interaktif)
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-3">
+      <span class="scene-label">Materi 3 · Jenis Layout</span>
+      <h2>4 Jenis Layout Kantor 🗂️</h2>
+
+      <!-- Tab pilihan -->
+      <div class="tab-row" id="tab-row">
+        <button class="tab-btn active" onclick="showLayout('terbuka', this)">🏢 Terbuka</button>
+        <button class="tab-btn" onclick="showLayout('tertutup', this)">🚪 Tertutup</button>
+        <button class="tab-btn" onclick="showLayout('kubikl', this)">📦 Kubikl</button>
+        <button class="tab-btn" onclick="showLayout('gabungan', this)">🔀 Gabungan</button>
+      </div>
+
+      <!-- PANEL: Layout Terbuka -->
+      <div class="layout-panel active" id="panel-terbuka">
+        <div class="layout-illus">
+          <svg viewBox="0 0 230 110" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="222" height="102" rx="8" fill="none" stroke="#F2A7BA" stroke-width="1.5"/>
+            <rect x="16" y="16" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="56" y="16" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="96" y="16" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="136" y="16" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="16" y="46" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="56" y="46" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="96" y="46" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="136" y="46" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="16" y="76" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="56" y="76" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="96" y="76" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <rect x="136" y="76" width="32" height="18" rx="3" fill="#F9C6D0"/>
+            <circle cx="32" cy="12" r="4" fill="#D96B86" opacity=".6"/>
+            <circle cx="72" cy="12" r="4" fill="#D96B86" opacity=".6"/>
+            <circle cx="112" cy="12" r="4" fill="#D96B86" opacity=".6"/>
+            <circle cx="152" cy="12" r="4" fill="#D96B86" opacity=".6"/>
+            <text x="196" y="55" text-anchor="middle" fill="#D96B86" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">OPEN</text>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--pink-deep);">Layout Terbuka (Open Plan)</h3>
+          <p class="mt-8">Seluruh pegawai bekerja dalam <strong>satu ruangan besar tanpa sekat permanen</strong>. Cocok untuk tim yang sering berkolaborasi dan saling komunikasi.</p>
+          <div class="tag-row">
+            <span class="tag tag-plus">✓ Biaya rendah</span>
+            <span class="tag tag-plus">✓ Komunikasi mudah</span>
+            <span class="tag tag-plus">✓ Pengawasan mudah</span>
+            <span class="tag tag-minus">✗ Kurang privasi</span>
+            <span class="tag tag-minus">✗ Rentan bising</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: Layout Tertutup -->
+      <div class="layout-panel" id="panel-tertutup">
+        <div class="layout-illus">
+          <svg viewBox="0 0 230 110" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="106" height="48" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="120" y="4" width="106" height="48" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="4" y="58" width="106" height="48" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="120" y="58" width="106" height="48" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="18" y="14" width="78" height="28" rx="4" fill="#FFF8DC"/>
+            <rect x="134" y="14" width="78" height="28" rx="4" fill="#FFF8DC"/>
+            <rect x="18" y="68" width="78" height="28" rx="4" fill="#FFF8DC"/>
+            <rect x="134" y="68" width="78" height="28" rx="4" fill="#FFF8DC"/>
+            <text x="57" y="32" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">DIVISI A</text>
+            <text x="173" y="32" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">DIVISI B</text>
+            <text x="57" y="86" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">DIVISI C</text>
+            <text x="173" y="86" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">DIVISI D</text>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--yellow-deep);">Layout Tertutup (Closed Plan)</h3>
+          <p class="mt-8">Setiap divisi punya <strong>ruangan terpisah dengan dinding permanen</strong>. Cocok untuk pekerjaan yang butuh konsentrasi tinggi dan kerahasiaan data.</p>
+          <div class="tag-row">
+            <span class="tag tag-plus">✓ Privasi tinggi</span>
+            <span class="tag tag-plus">✓ Konsentrasi baik</span>
+            <span class="tag tag-minus">✗ Biaya mahal</span>
+            <span class="tag tag-minus">✗ Komunikasi sulit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: Layout Kubikl -->
+      <div class="layout-panel" id="panel-kubikl">
+        <div class="layout-illus">
+          <svg viewBox="0 0 230 110" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="222" height="102" rx="8" fill="none" stroke="#A8D8B9" stroke-width="1.5"/>
+            <rect x="14" y="14" width="52" height="44" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="74" y="14" width="52" height="44" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="134" y="14" width="52" height="44" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="14" y="66" width="52" height="38" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="74" y="66" width="52" height="38" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="134" y="66" width="52" height="38" rx="4" fill="rgba(168,216,185,0.2)" stroke="#A8D8B9" stroke-width="1"/>
+            <rect x="20" y="26" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+            <rect x="80" y="26" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+            <rect x="140" y="26" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+            <rect x="20" y="74" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+            <rect x="80" y="74" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+            <rect x="140" y="74" width="40" height="22" rx="3" fill="#A8D8B9" opacity=".6"/>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--mint-deep);">Layout Bersekatan / Kubikl</h3>
+          <p class="mt-8">Menggunakan <strong>sekat setengah permanen (partisi)</strong> untuk menciptakan ruang semi-pribadi dalam area terbuka. Perpaduan antara privasi dan kolaborasi.</p>
+          <div class="tag-row">
+            <span class="tag tag-plus">✓ Semi-privat</span>
+            <span class="tag tag-plus">✓ Fleksibel</span>
+            <span class="tag tag-minus">✗ Cahaya terbatas</span>
+            <span class="tag tag-minus">✗ Terasa sempit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: Layout Gabungan -->
+      <div class="layout-panel" id="panel-gabungan">
+        <div class="layout-illus">
+          <svg viewBox="0 0 230 110" xmlns="http://www.w3.org/2000/svg">
+            <!-- Area terbuka kiri -->
+            <rect x="4" y="4" width="132" height="102" rx="8" fill="none" stroke="#F2A7BA" stroke-width="1.5"/>
+            <rect x="14" y="16" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <rect x="50" y="16" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <rect x="86" y="16" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <rect x="14" y="42" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <rect x="50" y="42" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <rect x="86" y="42" width="28" height="16" rx="3" fill="#F9C6D0"/>
+            <text x="70" y="97" text-anchor="middle" fill="#D96B86" font-size="6.5" font-family="Quicksand,sans-serif" font-weight="700">AREA STAF</text>
+            <!-- Ruang tertutup kanan -->
+            <rect x="146" y="4" width="80" height="48" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="154" y="12" width="64" height="32" rx="4" fill="#FFF8DC"/>
+            <text x="186" y="32" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">DIREKTUR</text>
+            <rect x="146" y="62" width="80" height="44" rx="7" fill="none" stroke="#F5D87A" stroke-width="1.5"/>
+            <rect x="154" y="70" width="64" height="30" rx="4" fill="#FFF8DC"/>
+            <text x="186" y="89" text-anchor="middle" fill="#C9A227" font-size="7" font-family="Quicksand,sans-serif" font-weight="700">R. RAPAT</text>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--pink-deep);">Layout Gabungan (Mixed Plan)</h3>
+          <p class="mt-8"><strong>Kombinasi terbuka untuk staf</strong> dan <strong>tertutup untuk pimpinan</strong> atau ruang khusus. Paling umum digunakan di perusahaan menengah ke atas.</p>
+          <div class="tag-row">
+            <span class="tag tag-plus">✓ Seimbang</span>
+            <span class="tag tag-plus">✓ Cocok semua skala</span>
+            <span class="tag tag-minus">✗ Perencanaan lebih rumit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pemantik -->
+      <div class="card card-pink mt-12">
+        <p style="font-size:0.75rem;color:var(--pink-deep);">
+          💭 <strong>Pemantik:</strong> Kalau kamu jadi kepala kantor dengan budget terbatas dan tim 20 orang, layout mana yang kamu pilih? Kenapa?
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 4 — PERBANDINGAN TABEL
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-4">
+      <span class="scene-label">Materi 4 · Perbandingan</span>
+      <h2>Banding 4 Layout Sekaligus ⚖️</h2>
+
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Aspek</th>
+              <th>Terbuka</th>
+              <th>Tertutup</th>
+              <th>Kubikl</th>
+              <th>Gabungan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>💰 Biaya</td>
+              <td>Rendah</td>
+              <td>Tinggi</td>
+              <td>Sedang</td>
+              <td>Sedang</td>
+            </tr>
+            <tr>
+              <td>🔒 Privasi</td>
+              <td>Rendah</td>
+              <td>Tinggi</td>
+              <td>Sedang</td>
+              <td>Campuran</td>
+            </tr>
+            <tr>
+              <td>🗣️ Komunikasi</td>
+              <td>Mudah</td>
+              <td>Sulit</td>
+              <td>Cukup</td>
+              <td>Cukup</td>
+            </tr>
+            <tr>
+              <td>🔧 Fleksibel</td>
+              <td>Tinggi</td>
+              <td>Rendah</td>
+              <td>Sedang</td>
+              <td>Sedang</td>
+            </tr>
+            <tr>
+              <td>👁️ Pengawasan</td>
+              <td>Mudah</td>
+              <td>Sulit</td>
+              <td>Cukup</td>
+              <td>Cukup</td>
+            </tr>
+            <tr>
+              <td>🏢 Cocok untuk</td>
+              <td>Startup, call center</td>
+              <td>Hukum, keuangan</td>
+              <td>IT, kreatif</td>
+              <td>Perusahaan besar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Callout penting -->
+      <div class="card card-yellow">
+        <h3 style="color:var(--yellow-deep);">💡 Ingat!</h3>
+        <p class="mt-8" style="color:var(--text);">
+          Tidak ada layout yang <em>paling baik</em> secara mutlak. Pilihan terbaik bergantung pada
+          <strong style="color:var(--yellow-deep)">jenis pekerjaan, jumlah pegawai, dan anggaran</strong>
+          yang dimiliki kantor.
+        </p>
+      </div>
+
+      <!-- Pemantik -->
+      <div class="card card-pink mt-12">
+        <p style="font-size:0.75rem;color:var(--pink-deep);">
+          💭 <strong>Pemantik:</strong> Dari tabel ini, aspek apa yang paling menentukan saat memilih layout? Jelaskan alasanmu!
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 5 — FAKTOR PENENTU (flip card)
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-5">
+      <span class="scene-label">Materi 5 · Faktor Penentu</span>
+      <h2>Yang Memengaruhi Pemilihan Layout 🔍</h2>
+
+      <p style="font-size:0.76rem;color:var(--text-muted);margin-bottom:12px;">
+        Ketuk setiap kartu untuk melihat penjelasannya 🃏
+      </p>
+
+      <!--
+        Flip Card: ketuk untuk membalik kartu
+        Kelas .flipped ditambah/hapus oleh JavaScript
+        Edit isi di .flip-front h3 (nama) dan .flip-back p (penjelasan)
+      -->
+      <div class="faktor-grid">
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">🏗️</div>
+              <h3>Luas Gedung</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Ukuran dan bentuk fisik ruangan menjadi <strong>batasan utama</strong> saat merancang layout kantor.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">👥</div>
+              <h3>Jumlah Pegawai</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Semakin banyak pegawai, semakin <strong>cermat pengaturan</strong> yang diperlukan agar tidak sesak.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">💼</div>
+              <h3>Jenis Pekerjaan</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Pekerjaan <strong>rahasia/konsentrasi</strong> butuh tertutup; pekerjaan <strong>tim</strong> butuh terbuka.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">💡</div>
+              <h3>Pencahayaan</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Posisi jendela dan ventilasi memengaruhi <strong>di mana meja bisa ditempatkan</strong> dengan nyaman.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">💰</div>
+              <h3>Anggaran</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Layout tertutup <strong>jauh lebih mahal</strong> dibanding terbuka karena butuh konstruksi dinding.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-wrap" onclick="flipCard(this)">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="f-ico">📈</div>
+              <h3>Rencana Ke Depan</h3>
+              <div class="flip-hint">Ketuk untuk detail</div>
+            </div>
+            <div class="flip-back">
+              <p>Layout harus bisa <strong>mengakomodasi pertumbuhan</strong> jumlah pegawai di masa depan.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /faktor-grid -->
+
+      <!-- Pemantik -->
+      <div class="card card-pink mt-12">
+        <p style="font-size:0.75rem;color:var(--pink-deep);">
+          💭 <strong>Pemantik:</strong> Jika anggaran kantor sangat terbatas, faktor mana yang harus dikorbankan lebih dulu? Jelaskan!
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 6 — MENGAPA TATA RUANG HARUS DIRANCANG BAIK?
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-6">
+      <span class="scene-label">Materi 6 · Mengapa Penting?</span>
+      <h2>Kenapa Harus Dirancang dengan Baik? 🤔</h2>
+
+      <!-- Statistik angka besar — menarik perhatian siswa -->
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="stat-num">20%</span>
+          <div class="stat-desc">waktu kerja terbuang karena layout buruk</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">3×</span>
+          <div class="stat-desc">lebih banyak stres di ruang semrawut</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">40%</span>
+          <div class="stat-desc">produktivitas naik dengan layout tepat</div>
+        </div>
+      </div>
+
+      <!-- Perbandingan dampak buruk vs baik -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+        <div class="dampak-col-label label-buruk">❌ Layout Buruk</div>
+        <div class="dampak-col-label label-baik">✅ Layout Baik</div>
+      </div>
+      <div class="dampak-grid">
+        <div class="dampak-item dampak-buruk">
+          <span class="d-ico">😵</span>
+          <p>Pegawai stres, capek bolak-balik jauh</p>
+        </div>
+        <div class="dampak-item dampak-baik">
+          <span class="d-ico">😊</span>
+          <p>Pegawai nyaman, gerak efisien</p>
+        </div>
+        <div class="dampak-item dampak-buruk">
+          <span class="d-ico">🐌</span>
+          <p>Pekerjaan lambat & sering terhambat</p>
+        </div>
+        <div class="dampak-item dampak-baik">
+          <span class="d-ico">⚡</span>
+          <p>Alur kerja cepat & lancar</p>
+        </div>
+        <div class="dampak-item dampak-buruk">
+          <span class="d-ico">🔇</span>
+          <p>Komunikasi antar tim sulit & lambat</p>
+        </div>
+        <div class="dampak-item dampak-baik">
+          <span class="d-ico">🗣️</span>
+          <p>Komunikasi mudah & koordinasi baik</p>
+        </div>
+        <div class="dampak-item dampak-buruk">
+          <span class="d-ico">📉</span>
+          <p>Produktivitas turun, target meleset</p>
+        </div>
+        <div class="dampak-item dampak-baik">
+          <span class="d-ico">📈</span>
+          <p>Produktivitas tinggi, target tercapai</p>
+        </div>
+      </div>
+
+      <!-- Alur sebab-akibat: layout buruk → dampak -->
+      <div class="card card-yellow">
+        <h3 style="color:var(--yellow-deep);margin-bottom:10px;">🔗 Alur Dampak Layout Buruk</h3>
+        <div class="alur-wrap">
+          <div class="alur-item">
+            <div class="alur-dot">🏚️</div>
+            <div class="alur-text">
+              <h3>Layout tidak terencana</h3>
+              <p>Meja ditaruh sembarangan, tidak ada pola alur kerja</p>
+            </div>
+          </div>
+          <div class="alur-item">
+            <div class="alur-dot">🚶</div>
+            <div class="alur-text">
+              <h3>Jarak tempuh jauh</h3>
+              <p>Pegawai harus berjalan jauh untuk setiap pekerjaan kecil</p>
+            </div>
+          </div>
+          <div class="alur-item">
+            <div class="alur-dot">⏰</div>
+            <div class="alur-text">
+              <h3>Waktu & energi terbuang</h3>
+              <p>Waktu produktif habis hanya untuk mobilisasi</p>
+            </div>
+          </div>
+          <div class="alur-item">
+            <div class="alur-dot">📉</div>
+            <div class="alur-text">
+              <h3>Kinerja kantor menurun</h3>
+              <p>Target tidak tercapai, klien kecewa, bisnis rugi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pemantik -->
+      <div class="card card-pink mt-12">
+        <p style="font-size:0.75rem;color:var(--pink-deep);">
+          💭 <strong>Pemantik:</strong> Pernahkah kamu berada di ruangan yang terasa tidak nyaman atau kacau? Apa yang kamu rasakan dan bagaimana itu memengaruhi fokusmu?
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         SCENE 7 — STUDI KASUS (cek pemahaman)
+    ══════════════════════════════════════════════════════ -->
+    <section class="scene" id="scene-7">
+      <span class="scene-label">Studi Kasus · Cek Pemahaman</span>
+      <h2>Pilih Layout yang Tepat! 🧩</h2>
+
+      <!-- Deskripsi skenario -->
+      <div class="kasus-box">
+        <strong>PT Maju Bersama</strong> adalah perusahaan teknologi baru (startup) dengan
+        <strong>25 pegawai</strong>. Mereka menyewa ruang seluas <strong>200 m²</strong>
+        dengan <strong>anggaran terbatas</strong>. Tim sangat <strong>dinamis dan sering
+        berkolaborasi</strong>. Direktur ingin <strong>pengawasan mudah</strong> dilakukan.
+      </div>
+
+      <p style="font-size:0.77rem;color:var(--text-muted);margin-bottom:10px;font-weight:600;">
+        ❓ Layout mana yang paling cocok untuk PT Maju Bersama?
+      </p>
+
+      <!-- Tombol pilihan jawaban -->
+      <div class="pilihan-grid" id="pilihan-grid">
+        <button class="pilihan-btn" onclick="cekJawaban(this, false)">🚪 Layout<br>Tertutup</button>
+        <button class="pilihan-btn" onclick="cekJawaban(this, true)">🏢 Layout<br>Terbuka</button>
+        <button class="pilihan-btn" onclick="cekJawaban(this, false)">📦 Layout<br>Kubikl</button>
+        <button class="pilihan-btn" onclick="cekJawaban(this, false)">🔀 Layout<br>Gabungan</button>
+      </div>
+
+      <!-- Kotak feedback jawaban -->
+      <div id="feedback-box">
+        <span id="feedback-text"></span>
+      </div>
+
+      <!-- Tombol interaktif 2: Coba Lagi -->
+      <button class="btn btn-outline btn-block mt-8" id="btn-reset" onclick="resetKasus()" style="display:none;">
+        🔄 Coba Lagi
+      </button>
+
+      <!-- Pesan selesai muncul saat jawaban benar -->
+      <div id="pesan-selesai">
+        <p>🎉 Hebat! Kamu sudah selesai belajar Tata Ruang Kantor.</p>
+        <p style="margin-top:6px;font-weight:400;font-size:0.74rem;color:var(--text-muted);">
+          Terapkan ilmu ini saat praktik kerja lapangan nanti ya! 💪
+        </p>
+      </div>
+
+      <!-- Pemantik akhir -->
+      <div class="card card-yellow mt-12">
+        <p style="font-size:0.75rem;color:var(--yellow-deep);">
+          💭 <strong>Renungkan:</strong> Kalau PT Maju Bersama berkembang jadi 100 pegawai, apakah layout-nya perlu diganti? Layout apa yang cocok saat itu?
+        </p>
+      </div>
+    </section><!-- /scene-7 -->
+
+  </div><!-- /content-area -->
+
+
+  <!-- ============================================================
+       NAVIGASI BAWAH — tombol & progress
+  ============================================================ -->
+  <div id="nav-bar">
+    <button id="btn-prev" onclick="gantiScene(-1)" disabled>← Prev</button>
+
+    <div id="progress-wrap">
+      <div id="progress-label">Scene 1 / 7</div>
+      <!-- Pita progress: 7 segmen bergantian pink & kuning -->
+      <div id="pita-wrap">
+        <div class="pita-seg" id="seg-0"></div>
+        <div class="pita-seg" id="seg-1"></div>
+        <div class="pita-seg" id="seg-2"></div>
+        <div class="pita-seg" id="seg-3"></div>
+        <div class="pita-seg" id="seg-4"></div>
+        <div class="pita-seg" id="seg-5"></div>
+        <div class="pita-seg" id="seg-6"></div>
+      </div>
+    </div>
+
+    <button id="btn-next" onclick="gantiScene(1)">Lanjut →</button>
+  </div>
+
+</div><!-- /app -->
+
+
+<!-- ============================================================
+     JAVASCRIPT — semua logika interaksi
+     Tidak ada file JS terpisah. Semua ada di sini.
+============================================================ -->
+<script>
+  // ───────────────────────────────────────────────────────
+  // KONFIGURASI
+  // ───────────────────────────────────────────────────────
+  // Untuk menambah scene baru:
+  // 1. Buat <section class="scene" id="scene-N"> di HTML
+  // 2. Tambah 'scene-N' ke array SCENE_IDS di bawah
+  const SCENE_IDS = ['scene-1','scene-2','scene-3','scene-4','scene-5','scene-6','scene-7'];
+  const TOTAL     = SCENE_IDS.length;
+  let current     = 0;  // indeks scene aktif (mulai 0)
+
+  // Warna pita progress bergantian
+  const PITA_COLORS = ['done-pink','done-yellow','done-pink','done-yellow','done-pink','done-yellow','done-pink'];
+
+
+  // ───────────────────────────────────────────────────────
+  // PINDAH SCENE
+  // dir: +1 (maju) atau -1 (mundur)
+  // ───────────────────────────────────────────────────────
+  function gantiScene(dir) {
+    const next = current + dir;
+    if (next < 0 || next >= TOTAL) return;
+
+    const scenes = document.querySelectorAll('.scene');
+
+    // Animasi keluar scene lama
+    scenes[current].classList.remove('active');
+    scenes[current].classList.add('exit');
+    setTimeout(() => scenes[current].classList.remove('exit'), 400);
+
+    // Masuk scene baru
+    current = next;
+    scenes[current].classList.add('active');
+    scenes[current].scrollTop = 0;
+
+    updateNav();
+  }
+
+  // ───────────────────────────────────────────────────────
+  // UPDATE NAVIGASI & PROGRESS
+  // ───────────────────────────────────────────────────────
+  function updateNav() {
+    // Tombol disabled jika di ujung
+    document.getElementById('btn-prev').disabled = (current === 0);
+    document.getElementById('btn-next').disabled = (current === TOTAL - 1);
+
+    // Label teks tombol next
+    document.getElementById('btn-next').textContent =
+      current === TOTAL - 2 ? 'Terakhir →' :
+      current === TOTAL - 1 ? '✓ Selesai'  : 'Lanjut →';
+
+    // Label progress
+    document.getElementById('progress-label').textContent =
+      `Scene ${current + 1} / ${TOTAL}`;
+
+    // Pita progress: setiap segmen sebelum current → berwarna, current → aktif
+    for (let i = 0; i < TOTAL; i++) {
+      const seg = document.getElementById(`seg-${i}`);
+      seg.className = 'pita-seg';
+      if (i < current) {
+        seg.classList.add(PITA_COLORS[i]);   // sudah lewat → berwarna
+      } else if (i === current) {
+        seg.classList.add(PITA_COLORS[i]);   // aktif → berwarna + sedikit lebih besar
+        seg.classList.add('active-seg');
+      }
+      // i > current → tetap abu-abu (tidak ditambah class apapun)
+    }
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 1 — Toggle Tampilkan Tujuan
+  // ───────────────────────────────────────────────────────
+  let tujuanVisible = false;
+
+  function toggleTujuan() {
+    tujuanVisible = !tujuanVisible;
+    const box = document.getElementById('box-tujuan');
+    const btn = document.getElementById('btn-tujuan');
+    box.style.display = tujuanVisible ? 'block' : 'none';
+    btn.textContent   = tujuanVisible
+      ? '🙈 Sembunyikan Tujuan'
+      : '✨ Tampilkan Tujuan Tata Ruang';
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 2 — Accordion Prinsip
+  // ───────────────────────────────────────────────────────
+  // Hanya satu accordion yang terbuka pada satu waktu
+  function togglePrinsip(el) {
+    const isOpen = el.classList.contains('open');
+    // Tutup semua
+    document.querySelectorAll('.prinsip-item').forEach(p => p.classList.remove('open'));
+    // Buka item ini jika sebelumnya tertutup
+    if (!isOpen) el.classList.add('open');
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 3 — Tab Jenis Layout
+  // ───────────────────────────────────────────────────────
+  function showLayout(jenis, btnEl) {
+    // Sembunyikan semua panel
+    document.querySelectorAll('.layout-panel').forEach(p => p.classList.remove('active'));
+    // Nonaktifkan semua tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    // Tampilkan panel dan aktifkan tab yang diklik
+    document.getElementById('panel-' + jenis).classList.add('active');
+    btnEl.classList.add('active');
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 5 — Flip Card Faktor
+  // ───────────────────────────────────────────────────────
+  function flipCard(el) {
+    el.classList.toggle('flipped');
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 6 — Cek Jawaban Studi Kasus
+  // ───────────────────────────────────────────────────────
+  // isCorrect: true jika jawaban benar, false jika salah
+  function cekJawaban(btn, isCorrect) {
+    // Kunci semua tombol setelah menjawab
+    document.querySelectorAll('.pilihan-btn').forEach(b => {
+      b.disabled = true;
+      b.style.cursor = 'default';
+    });
+
+    const feedback  = document.getElementById('feedback-box');
+    const textEl    = document.getElementById('feedback-text');
+    const resetBtn  = document.getElementById('btn-reset');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      feedback.className = 'benar';
+      textEl.innerHTML =
+        '✅ <strong>Benar!</strong> Layout <strong>Terbuka</strong> paling sesuai: ' +
+        'biaya rendah, pengawasan mudah, dan mendukung kolaborasi tim startup yang dinamis.';
+      document.getElementById('pesan-selesai').style.display = 'block';
+    } else {
+      btn.classList.add('wrong');
+      feedback.className = 'salah';
+      textEl.innerHTML =
+        '❌ <strong>Belum tepat.</strong> Perhatikan kondisinya: anggaran terbatas + ' +
+        'kerja kolaboratif + perlu pengawasan mudah. Coba lagi ya!';
+    }
+
+    resetBtn.style.display = 'block';
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // SCENE 6 — Reset Studi Kasus
+  // ───────────────────────────────────────────────────────
+  function resetKasus() {
+    document.querySelectorAll('.pilihan-btn').forEach(b => {
+      b.classList.remove('correct','wrong');
+      b.disabled = false;
+      b.style.cursor = 'pointer';
+    });
+    const feedback = document.getElementById('feedback-box');
+    feedback.className = '';
+    feedback.textContent = '';
+    document.getElementById('btn-reset').style.display = 'none';
+    document.getElementById('pesan-selesai').style.display = 'none';
+  }
+
+
+  // ───────────────────────────────────────────────────────
+  // KEYBOARD: panah kiri/kanan untuk navigasi
+  // ───────────────────────────────────────────────────────
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') gantiScene(1);
+    if (e.key === 'ArrowLeft')  gantiScene(-1);
+  });
+
+
+  // ───────────────────────────────────────────────────────
+  // SWIPE (mobile): geser kiri/kanan untuk pindah scene
+  // ───────────────────────────────────────────────────────
+  let touchStartX = 0;
+  document.getElementById('app').addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  document.getElementById('app').addEventListener('touchend', function(e) {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) gantiScene(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+
+  // ───────────────────────────────────────────────────────
+  // INISIALISASI — jalankan saat halaman pertama dibuka
+  // ───────────────────────────────────────────────────────
+  updateNav();
+</script>
+
+</body>
+</html>
